@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日好心情 - 萌宠 + 一言</title>
+<meta name="description" content="随机狗狗萌图 + 一言金句，一键获取今日份快乐">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0615;
+  --surface: rgba(30, 16, 60, 0.55);
+  --border: rgba(124, 58, 237, 0.18);
+  --border-glow: rgba(124, 58, 237, 0.4);
+  --primary: #8b5cf6;
+  --primary-glow: rgba(139, 92, 246, 0.35);
+  --accent: #f59e0b;
+  --accent-glow: rgba(245, 158, 11, 0.3);
+  --text: #f1e9ff;
+  --text-muted: #a394c0;
+  --text-dim: #6b5b8a;
+  --radius: 24px;
+  --radius-sm: 14px;
+  --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 1200px 800px at 20% 0%, rgba(139, 92, 246, 0.12), transparent),
+    radial-gradient(ellipse 900px 600px at 80% 100%, rgba(245, 158, 11, 0.08), transparent),
+    radial-gradient(ellipse 600px 400px at 50% 50%, rgba(124, 58, 237, 0.06), transparent);
+  pointer-events: none; z-index: 0;
+}
+
+/* Particles */
+.particles {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.particle {
+  position: absolute; border-radius: 50%;
+  background: var(--primary);
+  opacity: 0;
+  animation: float-up linear infinite;
+}
+@keyframes float-up {
+  0%   { opacity: 0; transform: translateY(100vh) scale(0); }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.1; }
+  100% { opacity: 0; transform: translateY(-10vh) scale(1.5); }
+}
+
+.container {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 900px;
+  display: flex; flex-direction: column; gap: 32px;
+}
+
+/* Header */
+.header { text-align: center; }
+.header h1 {
+  font-family: 'ZCOOL KuaiLe', system-ui, sans-serif;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 400;
+  background: linear-gradient(135deg, #c4b5fd, #f59e0b, #c084fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 1.05rem; margin-top: 4px;
+}
+
+/* Cards */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+@media (max-width: 680px) {
+  .cards { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--surface);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  display: flex; flex-direction: column;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  position: relative; overflow: hidden;
+  min-height: 400px;
+}
+.card:hover {
+  border-color: var(--border-glow);
+  box-shadow: 0 0 40px -8px var(--primary-glow);
+}
+.card::after {
+  content: '';
+  position: absolute; top: 0; left: 50%; translate: -50% 0;
+  width: 60%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: 0; transition: opacity var(--transition);
+}
+.card:hover::after { opacity: 1; }
+
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.card-label {
+  font-size: 1.1rem; font-weight: 600;
+  color: var(--text);
+  display: flex; align-items: center; gap: 10px;
+}
+.card-label .icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+.icon-dog  { background: rgba(139, 92, 246, 0.2); }
+.icon-yiyan { background: rgba(245, 158, 11, 0.2); }
+
+.card-body {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  min-height: 280px;
+}
+
+/* Dog image */
+.dog-img-wrap {
+  width: 100%; height: 280px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: rgba(0,0,0,0.3);
+}
+.dog-img-wrap img {
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transform: scale(1.05);
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+.dog-img-wrap img.loaded {
+  opacity: 1; transform: scale(1);
+}
+
+/* Yiyan quote */
+.yiyan-content {
+  text-align: center; padding: 16px 8px;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.yiyan-text {
+  font-size: 1.35rem; font-weight: 500;
+  line-height: 1.8; color: var(--text);
+  letter-spacing: 0.03em;
+}
+.yiyan-from {
+  font-size: 0.9rem; color: var(--accent);
+  font-weight: 500;
+}
+.yiyan-from::before { content: '—— '; color: var(--text-dim); }
+
+/* Category badges */
+.yiyan-tags {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+}
+.yiyan-tag {
+  font-size: 0.75rem; font-weight: 600;
+  color: var(--primary); background: rgba(139, 92, 246, 0.15);
+  padding: 3px 12px; border-radius: 20px;
+}
+
+/* Refresh button */
+.refresh-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  color: var(--text-muted);
+  font-size: 0.85rem; font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.refresh-btn:hover {
+  background: rgba(255,255,255,0.12);
+  color: var(--text);
+  border-color: var(--border-glow);
+}
+.refresh-btn:active { transform: scale(0.95); }
+.refresh-btn svg { width: 16px; height: 16px; }
+.refresh-btn.spinning svg { animation: spin 0.7s ease-in-out; }
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+/* Skeleton */
+.skeleton {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.08) 50%,
+    rgba(255,255,255,0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skeleton-img { width: 100%; height: 280px; }
+.skeleton-text { width: 80%; height: 22px; margin: 0 auto 16px; }
+.skeleton-text-sm { width: 50%; height: 16px; margin: 0 auto; }
+
+/* Animations */
+.fade-in {
+  animation: fadeIn 350ms ease both;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Global refresh button */
+.global-refresh {
+  align-self: center;
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 36px;
+  background: linear-gradient(135deg, var(--primary), #a78bfa);
+  border: none; border-radius: 100px;
+  color: #fff;
+  font-size: 1.1rem; font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  box-shadow: 0 4px 24px var(--primary-glow);
+}
+.global-refresh:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 36px rgba(139, 92, 246, 0.5);
+}
+.global-refresh:active { transform: scale(0.96); }
+.global-refresh svg { width: 20px; height: 20px; }
+.global-refresh.spinning svg { animation: spin 0.8s ease-in-out; }
+
+/* Footer */
+.footer {
+  text-align: center; color: var(--text-dim);
+  font-size: 0.8rem;
+}
+.footer a { color: var(--primary); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+
+/* Share section */
+.share-section {
+  text-align: center; margin-top: -8px;
+}
+.share-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 20px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  color: var(--text-muted);
+  font-size: 0.85rem; cursor: pointer;
+  transition: all var(--transition);
+}
+.share-btn:hover {
+  background: rgba(255,255,255,0.12);
+  color: var(--text);
+}
+.share-toast {
+  position: fixed; bottom: 32px; left: 50%; translate: -50% 0;
+  background: var(--primary); color: #fff;
+  padding: 12px 24px; border-radius: 100px;
+  font-size: 0.9rem; font-weight: 600;
+  pointer-events: none;
+  opacity: 0; transform: translateY(12px);
+  transition: all 300ms ease;
+  z-index: 10;
+}
+.share-toast.show {
+  opacity: 1; transform: translateY(0);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <header class="header">
+    <h1>每日好心情</h1>
+    <p>萌宠相伴，一言暖心 — 点一下，收获今日份快乐</p>
+  </header>
+
+  <div class="cards">
+    <!-- Dog Card -->
+    <article class="card" id="dogCard">
+      <div class="card-header">
+        <span class="card-label">
+          <span class="icon icon-dog">🐕</span> 随机萌宠
+        </span>
+        <button class="refresh-btn" id="dogRefresh" aria-label="换一只狗狗">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          换一只
+        </button>
+      </div>
+      <div class="card-body" id="dogBody">
+        <div class="skeleton skeleton-img"></div>
+      </div>
+    </article>
+
+    <!-- Yiyan Card -->
+    <article class="card" id="yiyanCard">
+      <div class="card-header">
+        <span class="card-label">
+          <span class="icon icon-yiyan">✨</span> 一言金句
+        </span>
+        <button class="refresh-btn" id="yiyanRefresh" aria-label="换一句">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          换一句
+        </button>
+      </div>
+      <div class="card-body" id="yiyanBody">
+        <div class="yiyan-content">
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-text-sm"></div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <button class="global-refresh" id="refreshAll" aria-label="全部刷新">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="23 4 23 10 17 10"/>
+      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+    </svg>
+    全部刷新
+  </button>
+
+  <div class="share-section">
+    <button class="share-btn" id="shareBtn" aria-label="复制分享链接">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+        <polyline points="16 6 12 2 8 6"/>
+        <line x1="12" y1="2" x2="12" y2="15"/>
+      </svg>
+      复制链接分享给朋友
+    </button>
+  </div>
+
+  <footer class="footer">
+    由 <a href="https://dog.ceo/dog-api/" target="_blank" rel="noopener">Dog CEO API</a> 和 <a href="https://hitokoto.cn/" target="_blank" rel="noopener">一言 API</a> 驱动
+  </footer>
+</div>
+
+<div class="share-toast" id="shareToast">链接已复制，分享给朋友吧 ✨</div>
+
+<script>
+// --- Particles ---
+const particlesEl = document.getElementById('particles');
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 4 + 2;
+  p.style.width = size + 'px';
+  p.style.height = size + 'px';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.animationDuration = (Math.random() * 8 + 8) + 's';
+  p.style.animationDelay = (Math.random() * 8) + 's';
+  particlesEl.appendChild(p);
+}
+
+// --- API helpers ---
+async function fetchDog() {
+  const res = await fetch('https://dog.ceo/api/breeds/image/random');
+  const data = await res.json();
+  if (data.status !== 'success') throw new Error('Dog API failed');
+  return data.message;
+}
+
+const HITOKOTO_CATEGORIES = {
+  a: '动画', b: '漫画', c: '游戏', d: '文学',
+  e: '原创', f: '来自网络', g: '其他', h: '影视',
+  i: '诗词', j: '网易云', k: '哲学', l: '抖机灵'
+};
+
+async function fetchYiyan() {
+  const res = await fetch('https://v1.hitokoto.cn/');
+  return await res.json();
+}
+
+// --- Dog Card ---
+const dogBody = document.getElementById('dogBody');
+const dogRefresh = document.getElementById('dogRefresh');
+
+function renderDogSkeleton() {
+  dogBody.innerHTML = '<div class="skeleton skeleton-img"></div>';
+}
+
+function renderDog(url) {
+  dogBody.innerHTML = `
+    <div class="dog-img-wrap fade-in">
+      <img src="${url}" alt="可爱的狗狗" loading="lazy"
+           onload="this.classList.add('loaded')"
+           onerror="this.parentElement.innerHTML='<p style=color:var(--text-muted)>加载失败，点刷新重试</p>'">
+    </div>`;
+}
+
+async function loadDog() {
+  renderDogSkeleton();
+  try {
+    const url = await fetchDog();
+    const img = new Image();
+    img.onload = () => renderDog(url);
+    img.onerror = () => {
+      dogBody.innerHTML = '<p style="color:var(--text-muted);text-align:center;align-self:center">加载失败，请重试</p>';
+    };
+    img.src = url;
+  } catch {
+    dogBody.innerHTML = '<p style="color:var(--text-muted);text-align:center;align-self:center">网络异常，请检查网络后重试</p>';
+  }
+}
+
+dogRefresh.addEventListener('click', () => {
+  dogRefresh.classList.add('spinning');
+  setTimeout(() => dogRefresh.classList.remove('spinning'), 700);
+  loadDog();
+});
+
+// --- Yiyan Card ---
+const yiyanBody = document.getElementById('yiyanBody');
+const yiyanRefresh = document.getElementById('yiyanRefresh');
+
+function renderYiyanSkeleton() {
+  yiyanBody.innerHTML = `
+    <div class="yiyan-content">
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text-sm"></div>
+    </div>`;
+}
+
+function renderYiyan(data) {
+  const cat = HITOKOTO_CATEGORIES[data.type] || '其他';
+  let from = data.from || '';
+  if (data.from_who) from = from ? `${from} / ${data.from_who}` : data.from_who;
+
+  let html = '<div class="yiyan-content fade-in">';
+  html += `<p class="yiyan-text">${escapeHtml(data.hitokoto)}</p>`;
+  if (from) html += `<p class="yiyan-from">${escapeHtml(from)}</p>`;
+  html += `<div class="yiyan-tags"><span class="yiyan-tag">${escapeHtml(cat)}</span>`;
+  if (data.length > 0) html += `<span class="yiyan-tag">${data.length} 字</span>`;
+  html += '</div></div>';
+  yiyanBody.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+async function loadYiyan() {
+  renderYiyanSkeleton();
+  try {
+    const data = await fetchYiyan();
+    renderYiyan(data);
+  } catch {
+    yiyanBody.innerHTML = '<p style="color:var(--text-muted);text-align:center;align-self:center">网络异常，请检查网络后重试</p>';
+  }
+}
+
+yiyanRefresh.addEventListener('click', () => {
+  yiyanRefresh.classList.add('spinning');
+  setTimeout(() => yiyanRefresh.classList.remove('spinning'), 700);
+  loadYiyan();
+});
+
+// --- Refresh All ---
+const refreshAll = document.getElementById('refreshAll');
+refreshAll.addEventListener('click', () => {
+  refreshAll.classList.add('spinning');
+  dogRefresh.classList.add('spinning');
+  yiyanRefresh.classList.add('spinning');
+  setTimeout(() => {
+    refreshAll.classList.remove('spinning');
+    dogRefresh.classList.remove('spinning');
+    yiyanRefresh.classList.remove('spinning');
+  }, 800);
+  loadDog();
+  loadYiyan();
+});
+
+// --- Share ---
+const shareBtn = document.getElementById('shareBtn');
+const shareToast = document.getElementById('shareToast');
+let toastTimer;
+
+shareBtn.addEventListener('click', async () => {
+  const url = window.location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  clearTimeout(toastTimer);
+  shareToast.classList.add('show');
+  toastTimer = setTimeout(() => shareToast.classList.remove('show'), 2500);
+});
+
+// --- Init ---
+loadDog();
+loadYiyan();
+</script>
+</body>
+</html>
